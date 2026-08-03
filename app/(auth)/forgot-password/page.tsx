@@ -6,6 +6,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useToast } from "@/components/providers/ToastProvider"
+import { Mail } from "lucide-react"
 
 export default function ForgotPasswordPage() {
   const router = useRouter()
@@ -42,19 +43,19 @@ export default function ForgotPasswordPage() {
 
   return (
     <>
-      <h2 className="text-center text-xl sm:text-2xl font-bold tracking-tight text-slate-900 mb-2">
-        Forgot Password
-      </h2>
-      <p className="text-center text-sm text-slate-500 mb-6">
-        Enter your email address to reset your password.
-      </p>
+      <div className="auth-page-header">
+        <div className="auth-icon-badge">
+          <Mail size={22} />
+        </div>
+        <h2>Forgot Password?</h2>
+        <p>Enter your email and we&apos;ll help you get back in.</p>
+      </div>
 
-      <form className="space-y-4 sm:space-y-6" onSubmit={handleSubmit}>
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1">
-            Email address
-          </label>
+      <form className="auth-form" onSubmit={handleSubmit}>
+        <div className="auth-field">
+          <label htmlFor="forgot-email">Email address</label>
           <Input
+            id="forgot-email"
             type="email"
             required
             value={email}
@@ -68,17 +69,62 @@ export default function ForgotPasswordPage() {
         </Button>
       </form>
 
-      <div className="mt-5 sm:mt-6 text-center text-sm">
-        <span className="text-slate-500">
-          Remember your password?{" "}
-        </span>
-        <Link
-          href="/login"
-          className="font-semibold text-[#1a237e] hover:text-[#283593] transition-colors"
-        >
-          Sign in
-        </Link>
+      <div className="auth-switch-text">
+        <span>Remember your password?{" "}</span>
+        <Link href="/login">Sign in</Link>
       </div>
+
+      <style>{`
+        .auth-page-header {
+          text-align: center;
+          margin-bottom: 1.75rem;
+        }
+        .auth-icon-badge {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          width: 52px;
+          height: 52px;
+          border-radius: 50%;
+          background: rgba(255,255,255,0.12);
+          border: 1px solid rgba(255,255,255,0.25);
+          color: rgba(255,255,255,0.9);
+          margin-bottom: 0.75rem;
+        }
+        .auth-page-header h2 {
+          font-size: 1.6rem;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          margin: 0 0 0.3rem;
+        }
+        .auth-page-header p {
+          font-size: 0.85rem;
+          margin: 0;
+        }
+        .auth-form {
+          display: flex;
+          flex-direction: column;
+          gap: 1.25rem;
+        }
+        .auth-field {
+          display: flex;
+          flex-direction: column;
+          gap: 0.4rem;
+        }
+        .auth-field label {
+          font-size: 0.82rem;
+          font-weight: 500;
+        }
+        .auth-switch-text {
+          margin-top: 1.25rem;
+          text-align: center;
+          font-size: 0.82rem;
+          color: rgba(255,255,255,0.6);
+        }
+        .auth-switch-text span {
+          color: rgba(255,255,255,0.6);
+        }
+      `}</style>
     </>
   )
 }
