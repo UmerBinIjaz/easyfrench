@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
-// Public endpoint — no auth required — used by the landing page
+const courseOrder = ["A1", "A2", "B1", "B2", "C1", "C2"];
+
 export async function GET() {
   try {
-    const courses = await prisma.course.findMany({
+    let courses = await prisma.course.findMany({
       where: { status: "PUBLISHED" },
       select: {
         id: true,
@@ -12,12 +13,18 @@ export async function GET() {
         description: true,
         imageUrl: true,
         _count: {
-          select: { enrollments: true, lessons: true },
+          select: {
+            enrollments: true,
+            lessons: true,
+          },
         },
       },
-      orderBy: { createdAt: "desc" },
-      take: 12, // limit for landing page
     });
+
+    courses.sort(
+      (a, b) =>
+        courseOrder.indexOf(a.title) - courseOrder.indexOf(b.title)
+    );
 
     const stats = await prisma.$transaction([
       prisma.user.count({ where: { role: "STUDENT" } }),
@@ -41,10 +48,18 @@ export async function GET() {
       }
     );
   } catch (error) {
-    console.error("Error fetching public courses:", error);
+    console.error(error);
+
     return NextResponse.json(
-      { courses: [], stats: { students: 0, certificatesIssued: 0, publishedCourses: 0 } },
-      { status: 200 } // Return empty gracefully so landing page still renders
+      {
+        courses: [],
+        stats: {
+          students: 0,
+          certificatesIssued: 0,
+          publishedCourses: 0,
+        },
+      },
+      { status: 200 }
     );
   }
 }
