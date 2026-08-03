@@ -419,6 +419,12 @@ export default async function LandingPage() {
               <h4 className="text-xs font-bold text-gray-900 uppercase tracking-widest mb-4">Contact Us</h4>
               <ul className="space-y-2.5 text-xs text-gray-500">
                 <li><a href="mailto:contact@easyfrench.ca" className="hover:text-gray-800 transition-colors no-underline">contact@easyfrench.ca</a></li>
+                <li><a href="tel:+33605532245" className="hover:text-gray-800 transition-colors no-underline">+33605532245</a></li>
+                {/* Insta */}
+                <li><a href="#" className="hover:text-gray-800 transition-colors no-underline">@easyfrench47</a></li>
+                {/* Tiktok */}
+                <li><a href="#" className="hover:text-gray-800 transition-colors no-underline">easy.french6</a></li>
+
               </ul>
             </div>
           </div>
