@@ -4,8 +4,9 @@ import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { BookOpen, Layers, Lock, ChevronDown, ChevronRight, GraduationCap, ArrowLeft, FileText, HelpCircle, ArrowRight, ClipboardList } from "lucide-react"
+import { BookOpen, Layers, Lock, Phone, ChevronDown, ChevronRight, GraduationCap, ArrowLeft, FileText, HelpCircle, ArrowRight, ClipboardList } from "lucide-react"
 import Link from "next/link"
+
 
 type QuizItem = {
     id: string
@@ -192,64 +193,43 @@ export default function PublicCourseDetailPage() {
 
                 {/* Curriculum Section */}
                 <div>
-                    <h2 className="text-xl sm:text-2xl font-black text-gray-900 mb-6">Course Curriculum</h2>
+                    <h2 className="text-2xl font-black text-gray-900 mb-6">
+                        Course Curriculum
+                    </h2>
 
-                    {course.lessons.length === 0 ? (
-                        <Card className="p-8 sm:p-12 text-center rounded-2xl border-gray-200 shadow-sm bg-white">
-                            <div className="w-14 h-14 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <BookOpen className="w-7 h-7 text-gray-300" />
-                            </div>
-                            <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-1">Curriculum coming soon</h3>
-                            <p className="text-sm text-gray-500">This course is still being built. Check back later!</p>
-                        </Card>
-                    ) : (
-                        <Card className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                            <div className="space-y-1 py-1">
-                                {course.lessons.map((lesson) => (
-                                    <div key={lesson.id} className="border-b border-gray-50 last:border-0 pb-1">
-                                        <div
-                                            className="flex items-center gap-3 px-4 py-3 rounded-lg opacity-60 cursor-not-allowed"
-                                        >
-                                            <div className="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
-                                                <Lock className="w-3.5 h-3.5 text-gray-400" />
-                                            </div>
-                                            <div className="flex-1 min-w-0">
-                                                <span className="text-sm font-medium text-gray-500 line-clamp-1">
-                                                    {lesson.title}
-                                                </span>
-                                            </div>
-                                            <span className="text-[10px] font-medium text-gray-400 uppercase shrink-0 flex items-center gap-1">
-                                                <Lock className="w-3 h-3" /> Locked
-                                            </span>
-                                        </div>
-                                        {/* Lesson-level quizzes */}
-                                        {lesson.quizzes?.map((quiz) => (
-                                            <Link
-                                                key={quiz.id}
-                                                href={`/courses/${course.id}/quizzes`}
-                                                className="flex items-center gap-3 px-3 py-2 ml-10 rounded-lg hover:bg-green-50 transition-colors group border-l-2 border-green-200 mr-2"
-                                            >
-                                                <div className="w-6 h-6 rounded-lg bg-green-100 flex items-center justify-center shrink-0">
-                                                    <ClipboardList className="w-3.5 h-3.5 text-green-600" />
-                                                </div>
-                                                <div className="flex-1 min-w-0">
-                                                    <span className="text-sm font-medium text-green-700 group-hover:text-green-900 line-clamp-1">
-                                                        {quiz.title}
-                                                    </span>
-                                                    <p className="text-[10px] text-green-500 font-medium uppercase">
-                                                        {quiz.type} · {quiz._count?.questions || 0} Question{(quiz._count?.questions || 0) !== 1 ? "s" : ""}
-                                                    </p>
-                                                </div>
-                                                <span className="text-[10px] font-semibold text-green-600 uppercase shrink-0 border border-green-200 rounded-md px-2 py-0.5 group-hover:bg-green-100 transition-colors">
-                                                    Try Free
-                                                </span>
-                                            </Link>
-                                        ))}
-                                    </div>
-                                ))}
-                            </div>
-                        </Card>
-                    )}
+                    <Card className="relative overflow-hidden rounded-2xl border-2 border-dashed border-gray-300 bg-gradient-to-br from-gray-50 to-white p-10 text-center">
+
+                        {/* Lock Icon */}
+                        <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#1a237e]/10">
+                            <Lock className="h-10 w-10 text-[#1a237e]" />
+                        </div>
+
+                        <h3 className="text-2xl font-bold text-gray-900 mb-3">
+                            Curriculum is Locked
+                        </h3>
+
+                        <p className="max-w-xl mx-auto text-gray-600 leading-relaxed mb-8">
+                            To maintain the quality of our teaching, the complete course
+                            curriculum is only shared with interested students during a
+                            free demo class.
+                        </p>
+
+                        <a
+                            href={`https://wa.me/923360199268?text=${encodeURIComponent(
+                                `Hello, I'm interested in the ${course.title} course. I'd like to book a free demo class.`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-3 rounded-xl bg-[#25D366] px-8 py-4 text-white font-bold shadow-lg transition-all hover:scale-105 hover:bg-[#20ba5a]"
+                        >
+                            <Phone className="h-6 w-6" />
+                            Click for Demo Classes
+                        </a>
+
+                        <p className="mt-6 text-sm text-gray-500">
+                            One of our teachers will contact you on WhatsApp.
+                        </p>
+                    </Card>
                 </div>
 
                 {/* Course-level quizzes */}
