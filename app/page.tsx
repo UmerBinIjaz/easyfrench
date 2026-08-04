@@ -4,7 +4,8 @@ import {
   Zap, TrendingUp, ClipboardCheck, ChevronRight, Star, GraduationCap,
   Flame, Sparkles, Headphones, PenLine, Languages, Clock, FileText, Target
 } from "lucide-react"
-import { FaFacebook, FaWhatsappSquare, FaEnvelope, FaInstagram, FaYoutube, FaWhatsapp, FaTiktok } from "react-icons/fa"
+import { FaInstagram, FaWhatsapp, FaTiktok } from "react-icons/fa"
+import { MdMailOutline } from "react-icons/md";
 import TestimonialsSlider from "@/components/landing/TestimonialsSlider"
 import LandingNav from "@/components/landing/LandingNav"
 
@@ -420,7 +421,7 @@ export default async function LandingPage() {
               <h4 className="text-xs font-bold text-gray-900 uppercase tracking-widest mb-4">Contact Us</h4>
               <ul className="space-y-3 text-xs text-gray-500">
                 <li className="flex items-center gap-2">
-                  <FaEnvelope className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                  <MdMailOutline className="w-4 h-4 text-[#EA4335] flex-shrink-0" />
                   <a
                     href="mailto:contact@easyfrench.ca"
                     className="hover:text-gray-800 transition-colors no-underline"
