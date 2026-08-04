@@ -4,6 +4,7 @@ import {
   Zap, TrendingUp, ClipboardCheck, ChevronRight, Star, GraduationCap,
   Flame, Sparkles, Headphones, PenLine, Languages, Clock, FileText, Target
 } from "lucide-react"
+import { FaFacebook, FaWhatsappSquare, FaEnvelope, FaInstagram, FaYoutube, FaWhatsapp, FaTiktok } from "react-icons/fa"
 import TestimonialsSlider from "@/components/landing/TestimonialsSlider"
 import LandingNav from "@/components/landing/LandingNav"
 
@@ -417,14 +418,42 @@ export default async function LandingPage() {
             {/* Contact */}
             <div>
               <h4 className="text-xs font-bold text-gray-900 uppercase tracking-widest mb-4">Contact Us</h4>
-              <ul className="space-y-2.5 text-xs text-gray-500">
-                <li><a href="mailto:contact@easyfrench.ca" className="hover:text-gray-800 transition-colors no-underline">contact@easyfrench.ca</a></li>
-                <li><a href="tel:+33605532245" className="hover:text-gray-800 transition-colors no-underline">+33605532245</a></li>
-                {/* Insta */}
-                <li><a href="#" className="hover:text-gray-800 transition-colors no-underline">@easyfrench47</a></li>
-                {/* Tiktok */}
-                <li><a href="#" className="hover:text-gray-800 transition-colors no-underline">easy.french6</a></li>
+              <ul className="space-y-3 text-xs text-gray-500">
+                <li className="flex items-center gap-2">
+                  <FaEnvelope className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                  <a
+                    href="mailto:contact@easyfrench.ca"
+                    className="hover:text-gray-800 transition-colors no-underline"
+                  >
+                    contact@easyfrench.ca
+                  </a>
+                </li>
 
+                <li className="flex items-center gap-2">
+                  <FaWhatsapp className="w-4 h-4 text-green-600 flex-shrink-0" />
+                  <a
+                    href="https://wa.me/33605532245"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-gray-800 transition-colors no-underline"
+                  >
+                    +33605532245
+                  </a>
+                </li>
+
+                <li className="flex items-center gap-2">
+                  <FaInstagram className="w-4 h-4 text-pink-500 flex-shrink-0" />
+                  <a href="#" className="hover:text-gray-800 transition-colors no-underline">
+                    easyfrench47
+                  </a>
+                </li>
+
+                <li className="flex items-center gap-2">
+                  <FaTiktok className="w-4 h-4 text-black flex-shrink-0" />
+                  <a href="#" className="hover:text-gray-800 transition-colors no-underline">
+                    easy.french6
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
