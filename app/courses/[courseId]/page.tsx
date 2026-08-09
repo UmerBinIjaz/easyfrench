@@ -123,12 +123,24 @@ export default function PublicCourseDetailPage() {
                         </div>
                         <span className="text-base sm:text-lg font-bold tracking-tight text-[#1a237e]">EasyFrench</span>
                     </Link>
-                    <Link
+                    {/* <Link
                         href="/register"
                         className="text-xs sm:text-sm font-semibold bg-[#1a237e] text-white px-4 py-2 rounded-lg hover:bg-[#283593] transition-colors shadow-sm touch-target"
                     >
                         Get Started Free
-                    </Link>
+                    </Link> */}
+                    <a
+                        href={`https://wa.me/923360199268?text=${encodeURIComponent(
+                            `Hello, I'm interested in the ${course.title} course. I'd like to book a free demo class.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-xs sm:text-sm font-semibold bg-[#1a237e] text-white px-4 py-2 rounded-lg hover:bg-[#283593] transition-colors shadow-sm touch-target"
+                    >
+                        {/* <Phone className="h-6 w-6" /> */}
+                        Click for Demo Classes
+                    </a>
+
                 </div>
             </header>
 
@@ -182,12 +194,25 @@ export default function PublicCourseDetailPage() {
                             <h3 className="text-white font-bold text-base sm:text-lg mb-1">Ready to start learning?</h3>
                             <p className="text-blue-200 text-xs sm:text-sm">Create a free account to access all lessons and track your progress.</p>
                         </div>
-                        <Link
+                        {/* <Link
                             href="/register"
                             className="inline-flex items-center gap-2 bg-white text-[#1a237e] px-5 py-2.5 rounded-lg font-bold text-sm hover:bg-gray-100 transition-colors shadow-sm touch-target whitespace-nowrap shrink-0"
                         >
                             Get Started Free <ArrowRight className="w-4 h-4" />
-                        </Link>
+                        </Link> */}
+                        <a
+                            href={`https://wa.me/923360199268?text=${encodeURIComponent(
+                                `Hello, I'm interested in the ${course.title} course. I'd like to book a free demo class.`
+                            )}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-xs sm:text-sm font-semibold bg-white text-[#1a237e] px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors shadow-sm touch-target"
+                        >
+                            {/* <Phone className="h-6 w-6" /> */}
+                            Click for Demo Classes
+                        </a>
+
+
                     </div>
                 </Card>
 
