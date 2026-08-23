@@ -173,6 +173,93 @@ export default function CourseBuilderPage() {
     useState<string | null>(null)
 
   /* =========================
+     PDF UPLOAD
+  ========================== */
+
+  const pdfInputRef = useRef<HTMLInputElement>(null)
+
+  const [uploadingPdf, setUploadingPdf] = useState(false)
+
+  const newLessonPdfInputRef = useRef<HTMLInputElement>(null)
+
+  const [uploadingNewLessonPdf, setUploadingNewLessonPdf] = useState(false)
+
+  async function handlePdfUpload(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    setUploadingPdf(true)
+    try {
+      const body = new FormData()
+      body.append("file", file)
+
+      const response = await fetch("/api/upload/pdf", {
+        method: "POST",
+        body,
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error ?? "Upload failed")
+      }
+
+      setEditingLessonData((previous) => ({
+        ...previous,
+        pdfUrl: data.url,
+      }))
+
+      showToast("PDF uploaded successfully!", "success")
+    } catch (error) {
+      console.error(error)
+      showToast("Failed to upload PDF. Please try again.")
+    } finally {
+      setUploadingPdf(false)
+      // Reset so the same file can be re-selected if needed
+      if (pdfInputRef.current) pdfInputRef.current.value = ""
+    }
+  }
+
+  async function handleNewLessonPdfUpload(
+    event: React.ChangeEvent<HTMLInputElement>
+  ) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    setUploadingNewLessonPdf(true)
+    try {
+      const body = new FormData()
+      body.append("file", file)
+
+      const response = await fetch("/api/upload/pdf", {
+        method: "POST",
+        body,
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error ?? "Upload failed")
+      }
+
+      setNewLesson((previous) => ({
+        ...previous,
+        pdfUrl: data.url,
+      }))
+
+      showToast("PDF uploaded successfully!", "success")
+    } catch (error) {
+      console.error(error)
+      showToast("Failed to upload PDF. Please try again.")
+    } finally {
+      setUploadingNewLessonPdf(false)
+      if (newLessonPdfInputRef.current) newLessonPdfInputRef.current.value = ""
+    }
+  }
+
+  /* =========================
      LOAD COURSE
   ========================== */
 
@@ -1101,23 +1188,32 @@ export default function CourseBuilderPage() {
                           }
                         />
 
-                        <Input
-                          placeholder="PDF URL (optional)"
-                          className="h-9 text-sm"
-                          value={
-                            editingLessonData.pdfUrl
-                          }
-                          onChange={(event) =>
-                            setEditingLessonData(
-                              (previous) => ({
-                                ...previous,
-                                pdfUrl:
-                                  event.target
-                                    .value,
-                              })
-                            )
-                          }
-                        />
+                        {/* PDF File Upload */}
+                        <div className="flex flex-col gap-1.5">
+                          <input
+                            ref={pdfInputRef}
+                            type="file"
+                            accept="application/pdf"
+                            className="hidden"
+                            onChange={handlePdfUpload}
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            className="h-9 text-sm w-full justify-start gap-2 border-dashed"
+                            onClick={() =>
+                              pdfInputRef.current?.click()
+                            }
+                            disabled={uploadingPdf}
+                          >
+                            <FileText className="w-4 h-4 shrink-0" />
+                            {uploadingPdf
+                              ? "Uploading PDF…"
+                              : editingLessonData.pdfUrl
+                                ? "Replace PDF"
+                                : "Upload PDF (optional)"}
+                          </Button>
+                        </div>
                       </div>
 
                       <div className="flex gap-2">
@@ -1329,20 +1425,51 @@ export default function CourseBuilderPage() {
                 }
               />
 
-              <Input
-                placeholder="PDF URL (optional)"
-                className="h-9 text-sm"
-                value={newLesson.pdfUrl}
-                onChange={(event) =>
-                  setNewLesson(
-                    (previous) => ({
-                      ...previous,
-                      pdfUrl:
-                        event.target.value,
-                    })
-                  )
-                }
-              />
+              {/* PDF File Upload – new lesson */}
+              <div className="flex flex-col gap-1.5">
+                <input
+                  ref={newLessonPdfInputRef}
+                  type="file"
+                  accept="application/pdf"
+                  className="hidden"
+                  onChange={handleNewLessonPdfUpload}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-9 text-sm w-full justify-start gap-2 border-dashed"
+                  onClick={() => newLessonPdfInputRef.current?.click()}
+                  disabled={uploadingNewLessonPdf}
+                >
+                  <FileText className="w-4 h-4 shrink-0" />
+                  {uploadingNewLessonPdf
+                    ? "Uploading PDF…"
+                    : newLesson.pdfUrl
+                      ? "Replace PDF"
+                      : "Upload PDF (optional)"}
+                </Button>
+                {newLesson.pdfUrl && (
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <FileText className="w-3 h-3 text-red-500 shrink-0" />
+                    <span className="truncate text-[#1a237e]">
+                      PDF ready to save
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setNewLesson((previous) => ({
+                          ...previous,
+                          pdfUrl: "",
+                        }))
+                      }
+                      className="ml-auto text-gray-400 hover:text-red-500 transition-colors"
+                      title="Remove PDF"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="flex justify-end">

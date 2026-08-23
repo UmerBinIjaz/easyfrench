@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
   HelpCircle, Plus, Trash2, ChevronDown, ChevronRight,
-  Save, Edit2, X
+  Save, Edit2, X, Users, RefreshCcw, CheckCircle2, XCircle
 } from "lucide-react"
 
 import { useSearchParams } from "next/navigation"
@@ -70,6 +70,11 @@ function QuizzesContent() {
   const [editing, setEditing] = useState<string | null>(null)
   const [editForm, setEditForm] = useState<Partial<Quiz>>({})
   const [saving, setSaving] = useState(false)
+
+  // Retakes panel state
+  const [retakesOpen, setRetakesOpen] = useState<string | null>(null)
+  const [retakeStudents, setRetakeStudents] = useState<Record<string, any[]>>({})
+  const [loadingRetakes, setLoadingRetakes] = useState(false)
 
   // New quiz form state
   const [showNewForm, setShowNewForm] = useState(false)
@@ -150,6 +155,34 @@ function QuizzesContent() {
       showToast("Quiz deleted successfully.", "success")
     } catch {
       showToast("Failed to delete quiz.")
+    }
+  }
+
+  const fetchRetakeStudents = async (quizId: string) => {
+    setLoadingRetakes(true)
+    try {
+      const res = await fetch(`/api/quiz-results/students?quizId=${quizId}`)
+      const data = await res.json()
+      setRetakeStudents((prev) => ({ ...prev, [quizId]: data }))
+    } catch {
+      showToast("Failed to load student results.")
+    } finally {
+      setLoadingRetakes(false)
+    }
+  }
+
+  const handleGrantRetake = async (quizId: string, studentId: string) => {
+    try {
+      const res = await fetch(
+        `/api/quiz-results?quizId=${quizId}&studentId=${studentId}`,
+        { method: "DELETE" }
+      )
+      if (!res.ok) throw new Error()
+      // Refresh the list for this quiz
+      await fetchRetakeStudents(quizId)
+      showToast("Retake granted! The student can now attempt the quiz again.", "success")
+    } catch {
+      showToast("Failed to grant retake.")
     }
   }
 
@@ -392,6 +425,25 @@ function QuizzesContent() {
                     className="p-2 text-gray-400 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-lg transition-colors" title="Edit">
                     <Edit2 className="w-4 h-4" />
                   </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      const isOpen = retakesOpen === quiz.id
+                      setRetakesOpen(isOpen ? null : quiz.id)
+                      if (!isOpen) {
+                        setExpanded(quiz.id)
+                        fetchRetakeStudents(quiz.id)
+                      }
+                    }}
+                    className={`p-2 rounded-lg transition-colors ${
+                      retakesOpen === quiz.id
+                        ? "text-emerald-400 bg-emerald-500/10"
+                        : "text-gray-400 hover:text-emerald-400 hover:bg-emerald-500/10"
+                    }`}
+                    title="Manage Retakes"
+                  >
+                    <Users className="w-4 h-4" />
+                  </button>
                   <button onClick={(e) => { e.stopPropagation(); handleDelete(quiz.id) }}
                     className="p-2 text-gray-400 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors" title="Delete">
                     <Trash2 className="w-4 h-4" />
@@ -401,6 +453,77 @@ function QuizzesContent() {
                   </div>
                 </div>
               </div>
+
+              {/* Retakes Panel */}
+              {retakesOpen === quiz.id && (
+                <div className="border-t border-emerald-500/20 bg-emerald-500/5 p-6 animate-in fade-in">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-2">
+                      <Users className="w-4 h-4 text-emerald-400" />
+                      <h4 className="font-bold text-gray-900 text-sm">Manage Student Retakes</h4>
+                    </div>
+                    <button
+                      onClick={() => fetchRetakeStudents(quiz.id)}
+                      className="text-xs text-emerald-600 hover:text-emerald-700 flex items-center gap-1 font-medium"
+                    >
+                      <RefreshCcw className="w-3 h-3" /> Refresh
+                    </button>
+                  </div>
+
+                  {loadingRetakes ? (
+                    <div className="space-y-2">
+                      {[1, 2].map((i) => (
+                        <div key={i} className="h-12 bg-white/10 animate-pulse rounded-xl" />
+                      ))}
+                    </div>
+                  ) : (retakeStudents[quiz.id] ?? []).length === 0 ? (
+                    <div className="text-center py-8">
+                      <div className="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Users className="w-6 h-6 text-gray-400" />
+                      </div>
+                      <p className="text-sm font-medium text-gray-500">No students have attempted this quiz yet.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {(retakeStudents[quiz.id] ?? []).map((s: any) => (
+                        <div
+                          key={s.studentId}
+                          className="flex items-center gap-3 bg-white/5 border border-white/10 rounded-xl px-4 py-3"
+                        >
+                          <div className="w-8 h-8 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xs shrink-0">
+                            {(s.studentName ?? s.studentEmail ?? "?")[0].toUpperCase()}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-bold text-gray-900 truncate">
+                              {s.studentName ?? "Unknown"}
+                            </p>
+                            <p className="text-xs text-gray-500 truncate">{s.studentEmail}</p>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className={`flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-lg ${
+                              s.passed
+                                ? "bg-emerald-500/10 text-emerald-500 border border-emerald-500/20"
+                                : "bg-red-500/10 text-red-400 border border-red-500/20"
+                            }`}>
+                              {s.passed
+                                ? <><CheckCircle2 className="w-3 h-3" /> {s.score}% Passed</>
+                                : <><XCircle className="w-3 h-3" /> {s.score}% Failed</>}
+                            </span>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              className="h-7 text-xs border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700 font-bold px-3 rounded-lg"
+                              onClick={() => handleGrantRetake(quiz.id, s.studentId)}
+                            >
+                              <RefreshCcw className="w-3 h-3 mr-1" /> Allow Retake
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
 
               {expanded === quiz.id && (
                 <div className="border-t border-white/10 p-6 text-white space-y-6">
