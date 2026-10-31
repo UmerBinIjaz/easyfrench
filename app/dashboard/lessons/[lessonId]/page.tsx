@@ -74,6 +74,24 @@ export default function LessonPage() {
           fetch("/api/exercises/student"),
           fetch("/api/quiz-results"),
         ])
+        // Handle suspended enrollment — backend returns 403 with error: "SUSPENDED"
+        if (lessonRes.status === 403) {
+          const errData = await lessonRes.json()
+          if (errData.error === "SUSPENDED") {
+            // Redirect to course page which will show the suspended message
+            const enrollments = await enrollRes.json()
+            // Try to get courseId from enrollments or fall back to courses page
+            const suspendedEnrollment = Array.isArray(enrollments)
+              ? enrollments.find((e: any) => e.status === "SUSPENDED")
+              : null
+            if (suspendedEnrollment) {
+              router.push(`/dashboard/courses/${suspendedEnrollment.courseId}`)
+            } else {
+              router.push("/dashboard/courses")
+            }
+            return
+          }
+        }
         if (!lessonRes.ok) throw new Error("Lesson not found")
         const foundLesson = await lessonRes.json()
         const pData = await progressRes.json()
@@ -155,7 +173,13 @@ export default function LessonPage() {
           }
 
           // Lock check: lesson is locked if previous lesson is not fully satisfied
-          const isEnrolled = enrollments.some((e: any) => e.courseId === foundCourse.id)
+          const enrollment = enrollments.find((e: any) => e.courseId === foundCourse.id)
+          // Redirect if enrollment is SUSPENDED
+          if (enrollment?.status === "SUSPENDED") {
+            router.push(`/dashboard/courses/${foundCourse.id}`)
+            return
+          }
+          const isEnrolled = !!enrollment
           const locked = !isEnrolled
             ? lessons.findIndex((l: any) => l.id === foundLesson.id) > 0
             : isLessonLocked(lessons, foundLesson.id, doneIds, subExLessonIds, passedQLessonIds)

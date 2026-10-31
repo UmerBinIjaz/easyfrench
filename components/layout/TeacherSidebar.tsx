@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation"
 import { signOut, useSession } from "next-auth/react"
 import {
   LayoutDashboard, BookOpen, BarChart2, Settings, MessageSquare,
-  Plus, HelpCircle, LogOut, GraduationCap, X, Menu, FileText, ClipboardList
+  Plus, HelpCircle, LogOut, GraduationCap, X, Menu, FileText, ClipboardList,
+  ShieldCheck
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { useState, useEffect } from "react"
@@ -17,6 +18,7 @@ const navigation = [
   { name: "Exercises", href: "/teacher/exercises", icon: FileText },
   { name: "Exam Prep", href: "/teacher/exam-prep", icon: ClipboardList },
   { name: "Students", href: "/teacher/students", icon: BarChart2 },
+  { name: "Enrollments", href: "/teacher/enrollments", icon: ShieldCheck },
   { name: "Certificates", href: "/teacher/certificates", icon: Settings },
   { name: "Testimonials", href: "/teacher/testimonials", icon: MessageSquare },
 ]

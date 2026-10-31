@@ -15,6 +15,7 @@ import {
   buildSubmittedExerciseLessonIds,
   buildPassedQuizLessonIds,
 } from "@/lib/progression"
+import { ShieldOff, Trophy, AlertTriangle } from "lucide-react"
 
 export default function CourseDetailPage() {
   const params = useParams()
@@ -90,6 +91,37 @@ export default function CourseDetailPage() {
 
   if (loading) return <div>Loading...</div>
   if (!course) return <div>Course not found</div>
+
+  // ── SUSPENDED GATE ──────────────────────────────────────────────────
+  if (enrollment?.status === "SUSPENDED") {
+    return (
+      <div className="flex flex-col lg:flex-row gap-6 sm:gap-8">
+        <div className="flex-1 space-y-4 sm:space-y-6">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">{course.title}</h1>
+            <p className="text-sm sm:text-base text-gray-400 leading-relaxed">{course.description}</p>
+          </div>
+          <Card className="p-6 sm:p-8 border-rose-200 bg-rose-50">
+            <div className="flex flex-col items-center text-center gap-4">
+              <div className="w-14 h-14 rounded-full bg-rose-100 border border-rose-200 flex items-center justify-center">
+                <ShieldOff className="w-7 h-7 text-rose-600" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-rose-800 mb-2">Course Access Suspended</h2>
+                <p className="text-sm text-rose-700 max-w-md leading-relaxed">
+                  Your access to this course has been temporarily suspended. Please contact your teacher for further assistance.
+                </p>
+              </div>
+              <Button variant="outline" onClick={() => router.push("/dashboard/courses")} className="mt-2">
+                Back to My Courses
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </div>
+    )
+  }
+  // ────────────────────────────────────────────────────────────────────
 
   const allLessons = course.lessons || []
   const totalLessons = allLessons.length
@@ -169,47 +201,47 @@ export default function CourseDetailPage() {
             <div className="space-y-4">
 
               <Card className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-                  <div className="space-y-1 py-2">
-                    {allLessons.map((lesson: any, lessonIdx: number) => {
-                      const isCompleted = progressData.some(p => p.lessonId === lesson.id && p.completed)
+                <div className="space-y-1 py-2">
+                  {allLessons.map((lesson: any, lessonIdx: number) => {
+                    const isCompleted = progressData.some(p => p.lessonId === lesson.id && p.completed)
 
-                      // Use progression-based lock: lesson is locked if previous lesson is not fully satisfied
-                      const locked = !enrollment
-                        ? !(lessonIdx === 0)
-                        : isLessonLocked(allLessons, lesson.id, completedLessonIds, submittedExerciseLessonIds, passedQuizLessonIds)
+                    // Use progression-based lock: lesson is locked if previous lesson is not fully satisfied
+                    const locked = !enrollment
+                      ? !(lessonIdx === 0)
+                      : isLessonLocked(allLessons, lesson.id, completedLessonIds, submittedExerciseLessonIds, passedQuizLessonIds)
 
-                      return (
-                        <div key={lesson.id} className="space-y-1">
-                          <LessonItem
-                            lesson={lesson}
-                            courseId={course.id}
-                            isCompleted={isCompleted}
-                            isLocked={locked}
-                          />
-                          {lesson.quizzes?.map((quiz: any) => {
-                            const isQuizCompleted = quizResults.some(r => r.quizId === quiz.id && r.passed)
-                            const isQuizLocked = locked || isQuizCompleted
+                    return (
+                      <div key={lesson.id} className="space-y-1">
+                        <LessonItem
+                          lesson={lesson}
+                          courseId={course.id}
+                          isCompleted={isCompleted}
+                          isLocked={locked}
+                        />
+                        {lesson.quizzes?.map((quiz: any) => {
+                          const isQuizCompleted = quizResults.some(r => r.quizId === quiz.id && r.passed)
+                          const isQuizLocked = locked || isQuizCompleted
 
-                            return (
-                              <div key={quiz.id} className={`pl-14 pr-4 py-2.5 flex items-center justify-between text-sm ${isQuizLocked ? 'opacity-50 grayscale' : 'hover:bg-white/5 rounded-lg my-0.5'}`}>
-                                <div className="flex items-center gap-2">
-                                  <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${isQuizCompleted ? 'bg-emerald-500 border-emerald-500' : 'border-slate-600'}`}>
-                                    {isQuizCompleted && <svg className="w-2.5 h-2.5 text-gray-900" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>}
-                                  </div>
-                                  <span className="font-medium text-purple-400">{quiz.title} <span className="text-[10px] uppercase text-purple-500">({quiz.type})</span></span>
+                          return (
+                            <div key={quiz.id} className={`pl-14 pr-4 py-2.5 flex items-center justify-between text-sm ${isQuizLocked ? 'opacity-50 grayscale' : 'hover:bg-white/5 rounded-lg my-0.5'}`}>
+                              <div className="flex items-center gap-2">
+                                <div className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${isQuizCompleted ? 'bg-emerald-500 border-emerald-500' : 'border-slate-600'}`}>
+                                  {isQuizCompleted && <svg className="w-2.5 h-2.5 text-gray-900" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>}
                                 </div>
-                                {!isQuizLocked && (
-                                  <Button size="sm" variant="outline" className="h-7 text-xs border-white/10 hover:bg-white/10 text-gray-900" onClick={() => router.push(`/dashboard/quizzes/${quiz.id}?lessonId=${lesson.id}`)}>
-                                    {isQuizCompleted ? 'Retake' : 'Start'}
-                                  </Button>
-                                )}
+                                <span className="font-medium text-purple-400">{quiz.title} <span className="text-[10px] uppercase text-purple-500">({quiz.type})</span></span>
                               </div>
-                            )
-                          })}
-                        </div>
-                      )
-                    })}
-                  </div>
+                              {!isQuizLocked && (
+                                <Button size="sm" variant="outline" className="h-7 text-xs border-white/10 hover:bg-white/10 text-gray-900" onClick={() => router.push(`/dashboard/quizzes/${quiz.id}?lessonId=${lesson.id}`)}>
+                                  {isQuizCompleted ? 'Retake' : 'Start'}
+                                </Button>
+                              )}
+                            </div>
+                          )
+                        })}
+                      </div>
+                    )
+                  })}
+                </div>
               </Card>
 
               {course.quizzes?.length > 0 && (
@@ -246,35 +278,35 @@ export default function CourseDetailPage() {
 
           {activeTab === 'quizzes' && (
             <div className="space-y-6">
-                <div className="space-y-3">
-                    <h4 className="text-sm font-bold text-gray-600 uppercase tracking-wider">Lesson Assessments</h4>
-                    {allLessons.map((lesson: any) => (
-                        lesson.quizzes?.map((quiz: any) => {
-                            const isQuizCompleted = quizResults.some(r => r.quizId === quiz.id && r.passed)
-                            // A lesson quiz is locked if the lesson itself is locked
-                            const locked = !enrollment || isLessonLocked(allLessons, lesson.id, completedLessonIds, submittedExerciseLessonIds, passedQuizLessonIds)
+              <div className="space-y-3">
+                <h4 className="text-sm font-bold text-gray-600 uppercase tracking-wider">Lesson Assessments</h4>
+                {allLessons.map((lesson: any) => (
+                  lesson.quizzes?.map((quiz: any) => {
+                    const isQuizCompleted = quizResults.some(r => r.quizId === quiz.id && r.passed)
+                    // A lesson quiz is locked if the lesson itself is locked
+                    const locked = !enrollment || isLessonLocked(allLessons, lesson.id, completedLessonIds, submittedExerciseLessonIds, passedQuizLessonIds)
 
-                            return (
-                                <div key={quiz.id} className={`p-4 bg-white border border-gray-200 rounded-xl flex items-center justify-between text-sm ${locked ? 'opacity-50 grayscale' : 'hover:border-[#1a237e]/30 shadow-sm'}`}>
-                                    <div className="flex items-center gap-3">
-                                        <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isQuizCompleted ? 'bg-emerald-50 border-emerald-500' : 'border-gray-300'}`}>
-                                            {isQuizCompleted && <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>}
-                                        </div>
-                                        <div>
-                                            <span className="font-bold text-gray-900 text-base">{quiz.title}</span>
-                                            <p className="text-xs text-gray-500 mt-0.5 uppercase">{quiz.type} &bull; Lesson: {lesson.title}</p>
-                                        </div>
-                                    </div>
-                                    {!locked && (
-                                        <Button size="sm" className="bg-[#1a237e] hover:bg-[#283593] text-white" onClick={() => router.push(`/dashboard/quizzes/${quiz.id}`)}>
-                                            {isQuizCompleted ? 'Retake' : 'Start Assessment'}
-                                        </Button>
-                                    )}
-                                </div>
-                            )
-                        })
-                    ))}
-                </div>
+                    return (
+                      <div key={quiz.id} className={`p-4 bg-white border border-gray-200 rounded-xl flex items-center justify-between text-sm ${locked ? 'opacity-50 grayscale' : 'hover:border-[#1a237e]/30 shadow-sm'}`}>
+                        <div className="flex items-center gap-3">
+                          <div className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isQuizCompleted ? 'bg-emerald-50 border-emerald-500' : 'border-gray-300'}`}>
+                            {isQuizCompleted && <svg className="w-3.5 h-3.5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>}
+                          </div>
+                          <div>
+                            <span className="font-bold text-gray-900 text-base">{quiz.title}</span>
+                            <p className="text-xs text-gray-500 mt-0.5 uppercase">{quiz.type} &bull; Lesson: {lesson.title}</p>
+                          </div>
+                        </div>
+                        {!locked && (
+                          <Button size="sm" className="bg-[#1a237e] hover:bg-[#283593] text-white" onClick={() => router.push(`/dashboard/quizzes/${quiz.id}`)}>
+                            {isQuizCompleted ? 'Retake' : 'Start Assessment'}
+                          </Button>
+                        )}
+                      </div>
+                    )
+                  })
+                ))}
+              </div>
 
               {course.quizzes?.length > 0 && (
                 <div className="space-y-3 pt-4 border-t border-gray-200">
@@ -330,6 +362,14 @@ export default function CourseDetailPage() {
             </Button>
           ) : (
             <div className="space-y-4">
+              {/* COMPLETED badge */}
+              {enrollment.status === "COMPLETED" && (
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-sm font-semibold">
+                  <Trophy className="w-4 h-4 shrink-0" />
+                  Course Completed
+                </div>
+              )}
+
               <div>
                 <div className="flex justify-between text-sm font-semibold mb-2">
                   <span className="text-gray-400">Your Progress</span>

@@ -10,7 +10,7 @@ export default async function CoursesPage() {
 
   if (!session) return null
 
-  // Fetch only the courses the student is enrolled in
+  // Fetch all enrollments for this student, including course data
   const enrollments = await prisma.enrollment.findMany({
     where: { studentId: session.user.id },
     include: {
@@ -23,7 +23,7 @@ export default async function CoursesPage() {
     orderBy: { enrolledAt: "desc" }
   })
 
-  // Fetch user's completed progress
+  // Fetch user's completed lesson progress
   const progressData = await prisma.progress.findMany({
     where: { studentId: session.user.id, completed: true }
   })
@@ -32,7 +32,7 @@ export default async function CoursesPage() {
     <div className="space-y-6 sm:space-y-8">
       <div>
         <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1 sm:mb-2">My Courses</h1>
-        <p className="text-sm sm:text-base text-gray-500">Continue learning from the courses you're enrolled in.</p>
+        <p className="text-sm sm:text-base text-gray-500">Continue learning from the courses you&apos;re enrolled in.</p>
       </div>
 
       {enrollments.length === 0 ? (
@@ -42,7 +42,7 @@ export default async function CoursesPage() {
           </div>
           <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-2">No courses yet</h2>
           <p className="text-sm sm:text-base text-gray-500 mb-6 max-w-md">
-            You haven't enrolled in any courses yet. Browse our course catalog to start your learning journey.
+            You haven&apos;t enrolled in any courses yet. Browse our course catalog to start your learning journey.
           </p>
           <Link
             href="/courses"
@@ -55,10 +55,6 @@ export default async function CoursesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {enrollments.map((enrollment) => {
             const course = enrollment.course
-
-            // Recompute progress AND completion from real data so that deleting
-            // progress / quiz / exercise records correctly un-marks a course as
-            // completed (the stored enrollment.status can be stale).
             const allLessons = course.lessons || []
             const totalLessons = allLessons.length
             const completedCount =
@@ -67,16 +63,13 @@ export default async function CoursesPage() {
                 : 0
             const progress =
               totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 0
-            // A course is only "completed" when every lesson has a completed
-            // progress record. This mirrors checkCourseCompletion() and stays
-            // accurate even if the underlying records are deleted.
-            const isActuallyCompleted =
-              totalLessons > 0 && completedCount === totalLessons
 
+            // Use the actual enrollment status from the DB.
+            // SUSPENDED overrides everything — teachers explicitly set this.
+            // COMPLETED status from DB is respected.
             const enrollmentWithProgress = {
               ...enrollment,
               progress,
-              status: isActuallyCompleted ? "COMPLETED" : enrollment.status === "COMPLETED" ? "ACTIVE" : enrollment.status,
             }
 
             return (

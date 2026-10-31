@@ -6,6 +6,37 @@ import { authOptions } from "@/lib/auth";
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+
+    // Enforce enrollment status for students — SUSPENDED students cannot access lesson content
+    const session = await getServerSession(authOptions);
+    if (session?.user?.role === "STUDENT") {
+      const lessonMeta = await prisma.lesson.findUnique({
+        where: { id },
+        select: { courseId: true },
+      });
+      if (lessonMeta) {
+        const enrollment = await prisma.enrollment.findUnique({
+          where: {
+            studentId_courseId: {
+              studentId: session.user.id,
+              courseId: lessonMeta.courseId,
+            },
+          },
+          select: { status: true },
+        });
+        if (enrollment?.status === "SUSPENDED") {
+          return NextResponse.json(
+            {
+              error: "SUSPENDED",
+              message:
+                "Your access to this course has been temporarily suspended. Please contact your teacher for further assistance.",
+            },
+            { status: 403 }
+          );
+        }
+      }
+    }
+
     const lesson = await prisma.lesson.findUnique({
       where: { id },
       include: {

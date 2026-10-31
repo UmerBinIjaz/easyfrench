@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { uploadToCloudinary } from "@/lib/cloudinary";
@@ -39,21 +39,20 @@ export async function POST(req: Request) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
+    // For Cloudinary 'raw' resource_type, the extension (.pdf) MUST be part of public_id.
+    // Otherwise Cloudinary saves it without an extension, and appending .pdf causes a 404.
+    const cleanBaseName = file.name
+      .replace(/\.pdf$/i, "")
+      .replace(/[^a-zA-Z0-9_-]/g, "_");
+    const uniquePublicId = `${cleanBaseName}-${Date.now()}.pdf`;
+
     const result = await uploadToCloudinary(buffer, {
       folder: "lacademie/pdfs",
       resource_type: "raw",
-      // Preserve the original filename so the URL ends with .pdf
-      // unique_filename: true appends a random suffix to avoid collisions
-      public_id: file.name.replace(/\.pdf$/i, ""),
+      public_id: uniquePublicId,
     });
 
-    // Cloudinary raw URLs do not include the extension automatically;
-    // append .pdf so browsers open/download it correctly.
-    const url = result.secure_url.endsWith(".pdf")
-      ? result.secure_url
-      : result.secure_url + ".pdf";
-
-    return NextResponse.json({ url });
+    return NextResponse.json({ url: result.secure_url });
   } catch (error) {
     console.error("Error uploading PDF:", error);
     return NextResponse.json(
